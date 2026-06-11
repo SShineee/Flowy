@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rm -rf app components lib prisma types)",
+      "Bash(rm -f middleware.ts next.config.mjs postcss.config.mjs tailwind.config.ts tsconfig.json package.json package-lock.json components.json .env.example)",
+      "Bash(git checkout *)",
+      "Bash(git reset *)",
+      "Bash(git add *)"
+    ]
+  }
+}

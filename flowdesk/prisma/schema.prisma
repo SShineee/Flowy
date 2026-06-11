@@ -1,0 +1,222 @@
+// FlowDesk — Prisma schema (Supabase PostgreSQL)
+// DATABASE_URL  → transaction pooler (port 6543, pgbouncer)
+// DIRECT_URL    → direct connection (port 5432) for migrations
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ──────────────────────────────────────────────────────────────
+// Enums
+// ──────────────────────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  APPROVER
+  REQUESTER
+  VIEWER
+}
+
+enum ApproverType {
+  ROLE
+  SPECIFIC_USER
+  DIRECT_MANAGER
+}
+
+enum ConditionOperator {
+  GT
+  LT
+  EQ
+  GTE
+  LTE
+}
+
+enum RequestStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum RequestStepStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  DELEGATED
+  SKIPPED
+}
+
+// ──────────────────────────────────────────────────────────────
+// Models
+// ──────────────────────────────────────────────────────────────
+
+model Department {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+
+  users User[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(REQUESTER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  managerId String?
+  manager   User?   @relation("UserManager", fields: [managerId], references: [id])
+  reports   User[]  @relation("UserManager")
+
+  workflowsCreated Workflow[]     @relation("WorkflowCreatedBy")
+  requests         Request[]      @relation("RequestRequester")
+  assignedSteps    RequestStep[]  @relation("RequestStepAssignee")
+  approverSteps    WorkflowStep[] @relation("WorkflowStepApprover")
+  notifications    Notification[]
+  auditLogs        AuditLog[]
+
+  @@index([departmentId])
+  @@index([managerId])
+}
+
+model Workflow {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdById String
+  createdBy   User   @relation("WorkflowCreatedBy", fields: [createdById], references: [id])
+
+  steps        WorkflowStep[]
+  formTemplate FormTemplate?
+  requests     Request[]
+
+  @@index([createdById])
+}
+
+model WorkflowStep {
+  id        String @id @default(cuid())
+  stepOrder Int
+
+  approverType ApproverType
+  approverRole Role?
+  approverId   String?
+  slaHours     Int          @default(24)
+
+  conditionField    String?
+  conditionOperator ConditionOperator?
+  conditionValue    String?
+
+  workflowId String
+  workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  approver     User?         @relation("WorkflowStepApprover", fields: [approverId], references: [id])
+  requestSteps RequestStep[]
+
+  @@unique([workflowId, stepOrder])
+  @@index([workflowId])
+  @@index([approverId])
+}
+
+model FormTemplate {
+  id        String   @id @default(cuid())
+  // Array of { name, label, type, required, options? }
+  fields    Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  workflowId String   @unique
+  workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+}
+
+model Request {
+  id               String        @id @default(cuid())
+  title            String
+  status           RequestStatus @default(DRAFT)
+  formData         Json
+  currentStepOrder Int           @default(1)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  workflowId String
+  workflow   Workflow @relation(fields: [workflowId], references: [id])
+
+  requesterId String
+  requester   User   @relation("RequestRequester", fields: [requesterId], references: [id])
+
+  steps RequestStep[]
+
+  @@index([workflowId])
+  @@index([requesterId])
+  @@index([status])
+}
+
+model RequestStep {
+  id        String            @id @default(cuid())
+  status    RequestStepStatus @default(PENDING)
+  comment   String?
+  actionAt  DateTime?
+  createdAt DateTime          @default(now())
+
+  requestId String
+  request   Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  workflowStepId String
+  workflowStep   WorkflowStep @relation(fields: [workflowStepId], references: [id])
+
+  assigneeId String?
+  assignee   User?   @relation("RequestStepAssignee", fields: [assigneeId], references: [id])
+
+  @@index([requestId])
+  @@index([workflowStepId])
+  @@index([assigneeId])
+  @@index([status])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  type      String
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  linkUrl   String?
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
