@@ -4,7 +4,11 @@ import { Toaster } from "sonner";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "FlowDesk — Approval Workflow Management",
@@ -18,8 +22,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" suppressHydrationWarning>
-      <body className={inter.className}>
+    <html lang="id" suppressHydrationWarning className={inter.variable}>
+      <body className="font-sans antialiased">
         <Providers>{children}</Providers>
         <Toaster richColors position="top-right" />
       </body>

@@ -30,8 +30,10 @@ export default async function DashboardLayout({
       />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Topbar role={user.role} pendingApprovals={pendingApprovals} />
-        <main className="flex-1 overflow-y-auto bg-muted/30 p-4 md:p-6">
-          {children}
+        <main className="flex-1 overflow-y-auto scrollbar-slim bg-background">
+          <div className="mx-auto w-full max-w-[1280px] p-4 md:p-6 lg:p-8">
+            {children}
+          </div>
         </main>
       </div>
     </div>

@@ -38,7 +38,7 @@ export function VolumeLineChart({ data }: { data: TimePoint[] }) {
           type="monotone"
           dataKey="value"
           name="Permintaan"
-          stroke="hsl(221.2 83.2% 53.3%)"
+          stroke="#4648d4"
           strokeWidth={2}
           dot={false}
         />
@@ -66,8 +66,8 @@ export function SimpleBarChart({
         <Bar
           dataKey="value"
           name={name}
-          fill="hsl(221.2 83.2% 53.3%)"
-          radius={[4, 4, 0, 0]}
+          fill="#4648d4"
+          radius={[6, 6, 0, 0]}
         />
       </BarChart>
     </ResponsiveContainer>
@@ -75,11 +75,11 @@ export function SimpleBarChart({
 }
 
 const PIE_COLORS = [
-  "#f59e0b", // pending — amber
-  "#10b981", // approved — emerald
-  "#ef4444", // rejected — red
-  "#6b7280", // others — gray
-  "#3b82f6",
+  "#d97706", // pending — amber
+  "#16a34a", // approved — green
+  "#ba1a1a", // rejected — red
+  "#767586", // others — slate
+  "#4648d4", // indigo
 ];
 
 export function StatusPieChart({ data }: { data: NamedValue[] }) {

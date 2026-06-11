@@ -36,10 +36,13 @@ export function Sidebar({
   pendingApprovals: number;
 }) {
   return (
-    <aside className="hidden w-64 shrink-0 border-r bg-card md:flex md:flex-col">
-      <div className="flex h-16 items-center border-b px-6">
-        <Link href="/dashboard" className="flex items-center gap-2 font-bold">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+    <aside className="hidden shrink-0 border-r border-border/70 glass md:flex md:w-[280px] md:flex-col">
+      <div className="flex h-16 items-center border-b border-border/70 px-6">
+        <Link
+          href="/dashboard"
+          className="flex items-center gap-2.5 text-lg font-bold tracking-tight"
+        >
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient text-primary-foreground shadow-brand">
             F
           </div>
           FlowDesk

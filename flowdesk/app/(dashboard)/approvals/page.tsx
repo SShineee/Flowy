@@ -22,10 +22,10 @@ function slaState(createdAt: Date, slaHours: number) {
   const elapsedH = (Date.now() - createdAt.getTime()) / 3600_000;
   const ratio = slaHours > 0 ? elapsedH / slaHours : 0;
   if (ratio >= 1)
-    return { color: "bg-red-500", label: "SLA terlampaui" };
+    return { color: "bg-destructive", label: "SLA terlampaui" };
   if (ratio >= 0.5)
-    return { color: "bg-amber-500", label: "Mendekati SLA" };
-  return { color: "bg-emerald-500", label: "Dalam SLA" };
+    return { color: "bg-warning", label: "Mendekati SLA" };
+  return { color: "bg-success", label: "Dalam SLA" };
 }
 
 function initials(name: string) {

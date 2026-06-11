@@ -2,50 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Kinetic Horizon — design tokens
+ * Indigo-Electric palette, Inter typography, glassmorphic depth.
+ * shadcn tokens are expressed as HSL triplets so `hsl(var(--x))` works.
+ */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --background: 274.3 100% 98.6%; /* surface #fcf8ff */
+    --foreground: 240 12.9% 12.2%; /* on-surface #1b1b23 */
+
+    --card: 0 0% 100%; /* surface-container-lowest #ffffff */
+    --card-foreground: 240 12.9% 12.2%;
+
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --popover-foreground: 240 12.9% 12.2%;
+
+    --primary: 239.2 62.3% 55.3%; /* primary #4648d4 */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 255 46.2% 94.9%; /* surface-container #efecf8 */
+    --secondary-foreground: 240 12.9% 12.2%;
+
+    --muted: 255 46.2% 94.9%; /* surface-container #efecf8 */
+    --muted-foreground: 244 9.8% 30%; /* on-surface-variant #464554 */
+
+    --accent: 253.8 35.1% 92.7%; /* surface-container-high #e9e6f3 */
+    --accent-foreground: 240 12.9% 12.2%;
+
+    --destructive: 0 75.5% 41.6%; /* error #ba1a1a */
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 249.5 19.2% 80.6%; /* outline-variant #c7c4d7 */
+    --input: 249.5 19.2% 80.6%;
+    --ring: 239.2 62.3% 55.3%; /* primary */
+
+    --radius: 1rem; /* card radius; buttons/inputs use the 0.5rem scale */
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --background: 240 9% 14%;
+    --foreground: 250 30% 96%;
+    --card: 240 8% 18%;
+    --card-foreground: 250 30% 96%;
+    --popover: 240 8% 18%;
+    --popover-foreground: 250 30% 96%;
+    --primary: 240 100% 87%; /* inverse-primary #c0c1ff */
+    --primary-foreground: 240 80% 21%;
+    --secondary: 240 6% 24%;
+    --secondary-foreground: 250 30% 96%;
+    --muted: 240 6% 24%;
+    --muted-foreground: 250 12% 75%;
+    --accent: 240 6% 28%;
+    --accent-foreground: 250 30% 96%;
+    --destructive: 0 75% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 28%;
+    --input: 240 6% 28%;
+    --ring: 240 100% 87%;
   }
 }
 
@@ -55,5 +69,67 @@
   }
   body {
     @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply tracking-tight;
+  }
+  ::selection {
+    background-color: hsl(var(--primary) / 0.18);
+  }
+}
+
+@layer components {
+  /* Level 1 frosted surface — sidebar, sticky bars */
+  .glass {
+    background-color: hsl(var(--card) / 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* Level 2 frosted surface — modals, dropdowns, popovers */
+  .glass-strong {
+    background-color: hsl(var(--card) / 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  /* Brand gradient fill for primary CTAs and active accents */
+  .bg-brand-gradient {
+    background-image: linear-gradient(180deg, #6063ee 0%, #4648d4 100%);
+  }
+
+  /* Opt-in interactive lift for clickable cards */
+  .lift {
+    @apply transition-all duration-200 ease-out;
+  }
+  .lift:hover {
+    @apply -translate-y-1 shadow-elevation-2;
+  }
+
+  /* Uppercase eyebrow / table-header micro-copy */
+  .eyebrow {
+    @apply text-label-sm uppercase text-muted-foreground;
+  }
+}
+
+/* Thin, unobtrusive scrollbars that fit the light canvas */
+@layer utilities {
+  .scrollbar-slim {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  .scrollbar-slim::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-slim::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--border));
+    border-radius: 9999px;
   }
 }
