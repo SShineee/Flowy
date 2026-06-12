@@ -43,13 +43,14 @@ export default async function AuditLogPage({
 }: {
   searchParams: SearchParams;
 }) {
-  await requireRole("ADMIN");
+  const me = await requireRole("ADMIN");
 
   const where: {
+    organizationId: string;
     createdAt?: { gte?: Date; lte?: Date };
     action?: string;
     entityType?: string;
-  } = {};
+  } = { organizationId: me.organizationId };
   if (searchParams.from || searchParams.to) {
     where.createdAt = {};
     if (searchParams.from) where.createdAt.gte = new Date(searchParams.from);
@@ -70,6 +71,7 @@ export default async function AuditLogPage({
   });
 
   const entityTypes = await prisma.auditLog.findMany({
+    where: { organizationId: me.organizationId },
     select: { entityType: true },
     distinct: ["entityType"],
   });

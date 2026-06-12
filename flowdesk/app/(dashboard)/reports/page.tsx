@@ -31,8 +31,11 @@ export default async function ReportsPage() {
 
   const since = subDays(startOfDay(new Date()), 29);
 
+  const orgId = user.organizationId;
+
   const [requests, workflows, actionedSteps, auditLogs] = await Promise.all([
     prisma.request.findMany({
+      where: { organizationId: orgId },
       select: {
         status: true,
         createdAt: true,
@@ -41,17 +44,18 @@ export default async function ReportsPage() {
       },
     }),
     prisma.workflow.findMany({
+      where: { organizationId: orgId },
       include: { steps: { orderBy: { stepOrder: "asc" } } },
     }),
     prisma.requestStep.findMany({
-      where: { actionAt: { not: null } },
+      where: { actionAt: { not: null }, request: { organizationId: orgId } },
       include: { workflowStep: true },
       take: 1000,
       orderBy: { actionAt: "desc" },
     }),
     prisma.auditLog.findMany({
-      // Non-admins only see their own audit entries.
-      where: isAdmin ? {} : { userId: user.id },
+      // Always org-scoped; non-admins additionally see only their own entries.
+      where: { organizationId: orgId, ...(isAdmin ? {} : { userId: user.id }) },
       include: { user: { select: { name: true } } },
       orderBy: { createdAt: "desc" },
       take: 100,

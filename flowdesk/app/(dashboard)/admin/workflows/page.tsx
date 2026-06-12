@@ -18,9 +18,10 @@ import {
 } from "@/components/workflow/workflow-row-actions";
 
 export default async function WorkflowsPage() {
-  await requireRole("ADMIN");
+  const user = await requireRole("ADMIN");
 
   const workflows = await prisma.workflow.findMany({
+    where: { organizationId: user.organizationId },
     include: {
       _count: { select: { steps: true } },
       requests: {

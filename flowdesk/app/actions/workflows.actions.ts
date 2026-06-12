@@ -36,6 +36,7 @@ export async function createWorkflow(
         description,
         isActive,
         createdById: session.user.id,
+        organizationId: session.user.organizationId,
         steps: {
           create: steps.map((s, i) => ({
             stepOrder: i + 1,
@@ -55,9 +56,14 @@ export async function createWorkflow(
       },
     });
 
-    await createAuditLog(session.user.id, "CREATE", "Workflow", workflow.id, {
-      name,
-    });
+    await createAuditLog(
+      session.user.id,
+      session.user.organizationId,
+      "CREATE",
+      "Workflow",
+      workflow.id,
+      { name }
+    );
     revalidatePath("/admin/workflows");
     return { success: true, data: workflow };
   } catch (e) {
@@ -81,6 +87,13 @@ export async function updateWorkflow(
 
   try {
     const workflow = await prisma.$transaction(async (tx) => {
+      // Tenant ownership guard — workflow must belong to the caller's org.
+      const owned = await tx.workflow.findFirst({
+        where: { id: workflowId, organizationId: session.user.organizationId },
+        select: { id: true },
+      });
+      if (!owned) throw new Error("NOT_FOUND");
+
       // Replacing steps fails (FK) when requests already reference them.
       const usedSteps = await tx.requestStep.count({
         where: { workflowStep: { workflowId } },
@@ -120,9 +133,14 @@ export async function updateWorkflow(
       return updated;
     });
 
-    await createAuditLog(session.user.id, "UPDATE", "Workflow", workflowId, {
-      name,
-    });
+    await createAuditLog(
+      session.user.id,
+      session.user.organizationId,
+      "UPDATE",
+      "Workflow",
+      workflowId,
+      { name }
+    );
     revalidatePath("/admin/workflows");
     revalidatePath(`/admin/workflows/${workflowId}`);
     return { success: true, data: workflow };
@@ -133,6 +151,9 @@ export async function updateWorkflow(
         error:
           "Workflow sudah dipakai request — langkah tidak bisa diubah. Nonaktifkan dan buat workflow baru.",
       };
+    }
+    if (e instanceof Error && e.message === "NOT_FOUND") {
+      return { success: false, error: "Workflow tidak ditemukan" };
     }
     console.error("updateWorkflow failed:", e);
     return { success: false, error: "Gagal memperbarui workflow" };
@@ -146,8 +167,8 @@ export async function toggleWorkflowActive(
   if (!session) return { success: false, error: error ?? "Unauthorized" };
 
   try {
-    const existing = await prisma.workflow.findUnique({
-      where: { id: workflowId },
+    const existing = await prisma.workflow.findFirst({
+      where: { id: workflowId, organizationId: session.user.organizationId },
     });
     if (!existing) return { success: false, error: "Workflow tidak ditemukan" };
 
@@ -156,9 +177,14 @@ export async function toggleWorkflowActive(
       data: { isActive: !existing.isActive },
     });
 
-    await createAuditLog(session.user.id, "UPDATE", "Workflow", workflowId, {
-      isActive: workflow.isActive,
-    });
+    await createAuditLog(
+      session.user.id,
+      session.user.organizationId,
+      "UPDATE",
+      "Workflow",
+      workflowId,
+      { isActive: workflow.isActive }
+    );
     revalidatePath("/admin/workflows");
     return { success: true, data: workflow };
   } catch (e) {
@@ -174,6 +200,12 @@ export async function deleteWorkflow(
   if (!session) return { success: false, error: error ?? "Unauthorized" };
 
   try {
+    const owned = await prisma.workflow.findFirst({
+      where: { id: workflowId, organizationId: session.user.organizationId },
+      select: { id: true },
+    });
+    if (!owned) return { success: false, error: "Workflow tidak ditemukan" };
+
     const requestCount = await prisma.request.count({ where: { workflowId } });
     if (requestCount > 0) {
       return {
@@ -186,9 +218,14 @@ export async function deleteWorkflow(
       where: { id: workflowId },
     });
 
-    await createAuditLog(session.user.id, "DELETE", "Workflow", workflowId, {
-      name: workflow.name,
-    });
+    await createAuditLog(
+      session.user.id,
+      session.user.organizationId,
+      "DELETE",
+      "Workflow",
+      workflowId,
+      { name: workflow.name }
+    );
     revalidatePath("/admin/workflows");
     return { success: true, data: workflow };
   } catch (e) {

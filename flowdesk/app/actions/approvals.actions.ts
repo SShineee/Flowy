@@ -14,9 +14,14 @@ import {
 } from "@/lib/validations/request";
 import type { ActionResult } from "@/types";
 
-async function loadStepForAction(requestStepId: string, userId: string, role: string) {
-  const step = await prisma.requestStep.findUnique({
-    where: { id: requestStepId },
+async function loadStepForAction(
+  requestStepId: string,
+  userId: string,
+  role: string,
+  organizationId: string
+) {
+  const step = await prisma.requestStep.findFirst({
+    where: { id: requestStepId, request: { organizationId } },
     include: {
       workflowStep: true,
       request: {
@@ -49,10 +54,12 @@ export async function approveStep(
   const { requestStepId, comment } = parsed.data;
 
   try {
+    const orgId = session.user.organizationId;
     const { step, error } = await loadStepForAction(
       requestStepId,
       session.user.id,
-      session.user.role
+      session.user.role,
+      orgId
     );
     if (!step) return { success: false, error: error ?? "Tidak valid" };
 
@@ -68,7 +75,8 @@ export async function approveStep(
       request.workflowId,
       step.workflowStep.stepOrder + 1,
       request.requesterId,
-      formData
+      formData,
+      orgId
     );
 
     // Record steps skipped between this and the next applicable one.
@@ -108,6 +116,7 @@ export async function approveStep(
       if (next.assigneeId) {
         await notify(
           next.assigneeId,
+          orgId,
           "APPROVAL_REQUESTED",
           "Permintaan menunggu persetujuan Anda",
           `"${request.title}" (${request.workflow.name}) sampai di langkah Anda.`,
@@ -121,6 +130,7 @@ export async function approveStep(
       });
       await notify(
         request.requesterId,
+        orgId,
         "REQUEST_APPROVED",
         "Permintaan disetujui",
         `Permintaan "${request.title}" telah disetujui sepenuhnya.`,
@@ -128,7 +138,7 @@ export async function approveStep(
       );
     }
 
-    await createAuditLog(session.user.id, "APPROVE", "RequestStep", step.id, {
+    await createAuditLog(session.user.id, orgId, "APPROVE", "RequestStep", step.id, {
       requestId: request.id,
       stepOrder: step.workflowStep.stepOrder,
     });
@@ -156,10 +166,12 @@ export async function rejectStep(
   const { requestStepId, comment } = parsed.data;
 
   try {
+    const orgId = session.user.organizationId;
     const { step, error } = await loadStepForAction(
       requestStepId,
       session.user.id,
-      session.user.role
+      session.user.role,
+      orgId
     );
     if (!step) return { success: false, error: error ?? "Tidak valid" };
 
@@ -185,13 +197,14 @@ export async function rejectStep(
 
     await notify(
       step.request.requesterId,
+      orgId,
       "REQUEST_REJECTED",
       "Permintaan ditolak",
       `Permintaan "${step.request.title}" ditolak: ${comment}`,
       `/requests/${step.request.id}`
     );
 
-    await createAuditLog(session.user.id, "REJECT", "RequestStep", step.id, {
+    await createAuditLog(session.user.id, orgId, "REJECT", "RequestStep", step.id, {
       requestId: step.request.id,
       comment,
     });

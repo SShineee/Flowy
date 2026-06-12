@@ -7,10 +7,10 @@ import {
 } from "@/components/requests/new-request-form";
 
 export default async function NewRequestPage() {
-  await requireUser();
+  const user = await requireUser();
 
   const workflows = await prisma.workflow.findMany({
-    where: { isActive: true },
+    where: { isActive: true, organizationId: user.organizationId },
     include: { formTemplate: true },
     orderBy: { name: "asc" },
   });

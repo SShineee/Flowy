@@ -12,18 +12,18 @@ export default async function EditWorkflowPage({
 }: {
   params: { id: string };
 }) {
-  await requireRole("ADMIN");
+  const me = await requireRole("ADMIN");
 
   const [workflow, users] = await Promise.all([
-    prisma.workflow.findUnique({
-      where: { id: params.id },
+    prisma.workflow.findFirst({
+      where: { id: params.id, organizationId: me.organizationId },
       include: {
         steps: { orderBy: { stepOrder: "asc" } },
         formTemplate: true,
       },
     }),
     prisma.user.findMany({
-      where: { isActive: true },
+      where: { isActive: true, organizationId: me.organizationId },
       select: { id: true, name: true, role: true },
       orderBy: { name: "asc" },
     }),

@@ -283,21 +283,22 @@ async function ApproverDashboard({ userId }: { userId: string }) {
 
 // ── ADMIN ──────────────────────────────────────────────────────
 
-async function AdminDashboard() {
+async function AdminDashboard({ organizationId }: { organizationId: string }) {
   const since = subDays(startOfDay(new Date()), 29);
 
   const [recentRequests, workflows, actionedSteps] = await Promise.all([
     prisma.request.findMany({
-      where: { createdAt: { gte: since } },
+      where: { organizationId, createdAt: { gte: since } },
       select: { createdAt: true },
     }),
     prisma.workflow.findMany({
+      where: { organizationId },
       include: {
         requests: { select: { status: true } },
       },
     }),
     prisma.requestStep.findMany({
-      where: { actionAt: { not: null } },
+      where: { actionAt: { not: null }, request: { organizationId } },
       include: {
         workflowStep: {
           include: { workflow: { select: { name: true } } },
@@ -464,7 +465,7 @@ export default async function DashboardPage() {
       </div>
 
       {user.role === "ADMIN" ? (
-        <AdminDashboard />
+        <AdminDashboard organizationId={user.organizationId} />
       ) : user.role === "APPROVER" ? (
         <ApproverDashboard userId={user.id} />
       ) : (

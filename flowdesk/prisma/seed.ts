@@ -27,12 +27,24 @@ async function main() {
   await prisma.workflow.deleteMany();
   await prisma.user.deleteMany();
   await prisma.department.deleteMany();
+  await prisma.organization.deleteMany();
+
+  // ── Organization (demo tenant) ─────────────────────────────
+  const org = await prisma.organization.create({
+    data: { name: "PT FlowDesk Demo", slug: "flowdesk-demo" },
+  });
+  console.log(`🏛️  Organisasi demo dibuat: ${org.name}`);
 
   // ── Departments ────────────────────────────────────────────
   const deptNames = ["Engineering", "Finance", "Operations", "HR", "Marketing"];
   const departments = new Map<string, { id: string }>();
   for (const name of deptNames) {
-    departments.set(name, await prisma.department.create({ data: { name } }));
+    departments.set(
+      name,
+      await prisma.department.create({
+        data: { name, organizationId: org.id },
+      })
+    );
   }
   console.log(`🏢 ${deptNames.length} departemen dibuat`);
 
@@ -45,6 +57,7 @@ async function main() {
       email: "admin@flowdesk.id",
       passwordHash,
       role: "ADMIN",
+      organizationId: org.id,
       departmentId: departments.get("Operations")!.id,
     },
   });
@@ -54,6 +67,7 @@ async function main() {
       email: "hr@flowdesk.id",
       passwordHash,
       role: "APPROVER",
+      organizationId: org.id,
       departmentId: departments.get("HR")!.id,
     },
   });
@@ -63,6 +77,7 @@ async function main() {
       email: "finance@flowdesk.id",
       passwordHash,
       role: "APPROVER",
+      organizationId: org.id,
       departmentId: departments.get("Finance")!.id,
     },
   });
@@ -72,6 +87,7 @@ async function main() {
       email: "manager@flowdesk.id",
       passwordHash,
       role: "APPROVER",
+      organizationId: org.id,
       departmentId: departments.get("Engineering")!.id,
     },
   });
@@ -94,6 +110,7 @@ async function main() {
           email: r.email,
           passwordHash,
           role: "REQUESTER",
+          organizationId: org.id,
           departmentId: departments.get(r.dept)!.id,
           managerId: manager.id, // semua requester lapor ke Bambang
         },
@@ -111,6 +128,7 @@ async function main() {
       description:
         "Persetujuan pembelian barang/jasa. Pembelian di atas Rp5.000.000 perlu persetujuan Finance.",
       createdById: admin.id,
+      organizationId: org.id,
       formTemplate: {
         create: {
           fields: [
@@ -153,6 +171,7 @@ async function main() {
       name: "Leave Request",
       description: "Pengajuan cuti karyawan: atasan langsung lalu HR.",
       createdById: admin.id,
+      organizationId: org.id,
       formTemplate: {
         create: {
           fields: [
@@ -191,6 +210,7 @@ async function main() {
       description:
         "Persetujuan anggaran proyek. Anggaran di atas Rp50.000.000 perlu persetujuan Admin.",
       createdById: admin.id,
+      organizationId: org.id,
       formTemplate: {
         create: {
           fields: [
@@ -306,6 +326,7 @@ async function main() {
       data: {
         title,
         workflowId: wf.id,
+        organizationId: org.id,
         requesterId: requester.id,
         status: requestStatus,
         formData: formData as Prisma.InputJsonValue,
@@ -504,6 +525,7 @@ async function main() {
     data: [
       {
         userId: manager.id,
+        organizationId: org.id,
         type: "APPROVAL_REQUESTED",
         title: "Permintaan baru menunggu persetujuan",
         message: "Beberapa permintaan menunggu tindakan Anda di antrean.",
@@ -511,6 +533,7 @@ async function main() {
       },
       {
         userId: financeApprover.id,
+        organizationId: org.id,
         type: "APPROVAL_REQUESTED",
         title: "Permintaan sampai di langkah Anda",
         message: "Ada permintaan in-progress yang menunggu persetujuan Finance.",
@@ -518,6 +541,7 @@ async function main() {
       },
       {
         userId: budi.id,
+        organizationId: org.id,
         type: "REQUEST_REJECTED",
         title: "Permintaan ditolak",
         message:
@@ -530,6 +554,7 @@ async function main() {
   await prisma.auditLog.create({
     data: {
       userId: admin.id,
+      organizationId: org.id,
       action: "SEED",
       entityType: "System",
       entityId: "seed",

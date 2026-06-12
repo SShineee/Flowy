@@ -38,9 +38,20 @@ export async function createUser(
   }
   const { name, email, role, departmentId, password } = parsed.data;
 
+  const orgId = session.user.organizationId;
+
   try {
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) return { success: false, error: "Email sudah terdaftar" };
+
+    // A chosen department must belong to the caller's organization.
+    if (departmentId) {
+      const dept = await prisma.department.findFirst({
+        where: { id: departmentId, organizationId: orgId },
+        select: { id: true },
+      });
+      if (!dept) return { success: false, error: "Departemen tidak valid" };
+    }
 
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await prisma.user.create({
@@ -50,17 +61,19 @@ export async function createUser(
         role,
         departmentId: departmentId || null,
         passwordHash,
+        organizationId: orgId,
       },
     });
 
     await notify(
       user.id,
+      orgId,
       "USER_INVITED",
       "Selamat datang di FlowDesk",
       "Akun Anda telah dibuat. Segera ganti password sementara Anda.",
       "/dashboard"
     );
-    await createAuditLog(session.user.id, "CREATE", "User", user.id, {
+    await createAuditLog(session.user.id, orgId, "CREATE", "User", user.id, {
       email,
       role,
     });
@@ -84,7 +97,9 @@ export async function toggleUserActive(
   }
 
   try {
-    const existing = await prisma.user.findUnique({ where: { id: userId } });
+    const existing = await prisma.user.findFirst({
+      where: { id: userId, organizationId: session.user.organizationId },
+    });
     if (!existing) return { success: false, error: "Pengguna tidak ditemukan" };
 
     const user = await prisma.user.update({
@@ -92,9 +107,14 @@ export async function toggleUserActive(
       data: { isActive: !existing.isActive },
     });
 
-    await createAuditLog(session.user.id, "UPDATE", "User", userId, {
-      isActive: user.isActive,
-    });
+    await createAuditLog(
+      session.user.id,
+      session.user.organizationId,
+      "UPDATE",
+      "User",
+      userId,
+      { isActive: user.isActive }
+    );
     revalidatePath("/admin/users");
     return { success: true, data: stripHash(user) };
   } catch (e) {
@@ -115,12 +135,25 @@ export async function updateUserRole(
   }
 
   try {
+    const owned = await prisma.user.findFirst({
+      where: { id: userId, organizationId: session.user.organizationId },
+      select: { id: true },
+    });
+    if (!owned) return { success: false, error: "Pengguna tidak ditemukan" };
+
     const user = await prisma.user.update({
       where: { id: userId },
       data: { role },
     });
 
-    await createAuditLog(session.user.id, "UPDATE", "User", userId, { role });
+    await createAuditLog(
+      session.user.id,
+      session.user.organizationId,
+      "UPDATE",
+      "User",
+      userId,
+      { role }
+    );
     revalidatePath("/admin/users");
     return { success: true, data: stripHash(user) };
   } catch (e) {

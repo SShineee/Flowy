@@ -57,12 +57,34 @@ enum RequestStepStatus {
 // Models
 // ──────────────────────────────────────────────────────────────
 
+/// A tenant: one company / community. All data is scoped to an Organization.
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users         User[]
+  departments   Department[]
+  workflows     Workflow[]
+  requests      Request[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+}
+
 model Department {
   id        String   @id @default(cuid())
-  name      String   @unique
+  name      String
   createdAt DateTime @default(now())
 
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
   users User[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
 }
 
 model User {
@@ -74,6 +96,9 @@ model User {
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   departmentId String?
   department   Department? @relation(fields: [departmentId], references: [id])
@@ -89,6 +114,7 @@ model User {
   notifications    Notification[]
   auditLogs        AuditLog[]
 
+  @@index([organizationId])
   @@index([departmentId])
   @@index([managerId])
 }
@@ -101,6 +127,9 @@ model Workflow {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
   createdById String
   createdBy   User   @relation("WorkflowCreatedBy", fields: [createdById], references: [id])
 
@@ -108,6 +137,7 @@ model Workflow {
   formTemplate FormTemplate?
   requests     Request[]
 
+  @@index([organizationId])
   @@index([createdById])
 }
 
@@ -155,6 +185,9 @@ model Request {
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
   workflowId String
   workflow   Workflow @relation(fields: [workflowId], references: [id])
 
@@ -163,6 +196,7 @@ model Request {
 
   steps RequestStep[]
 
+  @@index([organizationId])
   @@index([workflowId])
   @@index([requesterId])
   @@index([status])
@@ -199,9 +233,13 @@ model Notification {
   linkUrl   String?
   createdAt DateTime @default(now())
 
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([organizationId])
   @@index([userId, isRead])
 }
 
@@ -213,9 +251,13 @@ model AuditLog {
   metadata   Json     @default("{}")
   createdAt  DateTime @default(now())
 
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
   userId String
   user   User   @relation(fields: [userId], references: [id])
 
+  @@index([organizationId])
   @@index([userId])
   @@index([entityType, entityId])
   @@index([createdAt])
