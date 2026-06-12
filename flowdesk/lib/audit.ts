@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
  */
 export async function createAuditLog(
   userId: string,
+  organizationId: string,
   action: string,
   entityType: string,
   entityId: string,
@@ -15,6 +16,7 @@ export async function createAuditLog(
   await prisma.auditLog.create({
     data: {
       userId,
+      organizationId,
       action,
       entityType,
       entityId,

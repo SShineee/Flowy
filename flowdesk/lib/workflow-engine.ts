@@ -60,10 +60,11 @@ export function stepApplies(
   );
 }
 
-/** Resolve who should action a single step. */
+/** Resolve who should action a single step (scoped to the organization). */
 export async function resolveStepAssignee(
   step: WorkflowStep,
-  requesterId: string
+  requesterId: string,
+  organizationId: string
 ): Promise<string | null> {
   switch (step.approverType) {
     case "SPECIFIC_USER":
@@ -78,7 +79,7 @@ export async function resolveStepAssignee(
     case "ROLE": {
       if (!step.approverRole) return null;
       const user = await prisma.user.findFirst({
-        where: { role: step.approverRole, isActive: true },
+        where: { role: step.approverRole, isActive: true, organizationId },
         orderBy: { createdAt: "asc" },
         select: { id: true },
       });
@@ -103,10 +104,11 @@ export async function determineNextAssignee(
   workflowId: string,
   stepOrder: number,
   requesterId: string,
-  formData: Record<string, unknown>
+  formData: Record<string, unknown>,
+  organizationId: string
 ): Promise<NextAssigneeResult> {
   const steps = await prisma.workflowStep.findMany({
-    where: { workflowId },
+    where: { workflowId, workflow: { organizationId } },
     orderBy: { stepOrder: "asc" },
   });
 
@@ -122,10 +124,10 @@ export async function determineNextAssignee(
       continue;
     }
 
-    let assigneeId = await resolveStepAssignee(step, requesterId);
+    let assigneeId = await resolveStepAssignee(step, requesterId, organizationId);
     if (!assigneeId) {
       const fallbackAdmin = await prisma.user.findFirst({
-        where: { role: "ADMIN", isActive: true },
+        where: { role: "ADMIN", isActive: true, organizationId },
         orderBy: { createdAt: "asc" },
         select: { id: true },
       });

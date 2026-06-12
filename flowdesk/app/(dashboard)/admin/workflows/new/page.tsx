@@ -3,10 +3,10 @@ import { prisma } from "@/lib/prisma";
 import { WorkflowForm } from "@/components/workflow/workflow-form";
 
 export default async function NewWorkflowPage() {
-  await requireRole("ADMIN");
+  const me = await requireRole("ADMIN");
 
   const users = await prisma.user.findMany({
-    where: { isActive: true },
+    where: { isActive: true, organizationId: me.organizationId },
     select: { id: true, name: true, role: true },
     orderBy: { name: "asc" },
   });

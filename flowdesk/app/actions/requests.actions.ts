@@ -23,9 +23,11 @@ export async function createRequest(
   }
   const { workflowId, title, formData } = parsed.data;
 
+  const orgId = session.user.organizationId;
+
   try {
-    const workflow = await prisma.workflow.findUnique({
-      where: { id: workflowId },
+    const workflow = await prisma.workflow.findFirst({
+      where: { id: workflowId, organizationId: orgId },
       include: { steps: { orderBy: { stepOrder: "asc" } } },
     });
     if (!workflow || !workflow.isActive) {
@@ -37,12 +39,14 @@ export async function createRequest(
       workflowId,
       1,
       session.user.id,
-      formData
+      formData,
+      orgId
     );
 
     const request = await prisma.request.create({
       data: {
         workflowId,
+        organizationId: orgId,
         requesterId: session.user.id,
         title,
         formData: formData as Prisma.InputJsonValue,
@@ -82,6 +86,7 @@ export async function createRequest(
       if (next.assigneeId) {
         await notify(
           next.assigneeId,
+          orgId,
           "APPROVAL_REQUESTED",
           "Permintaan baru menunggu persetujuan",
           `${session.user.name ?? "Seorang requester"} mengajukan "${title}" (${workflow.name}).`,
@@ -92,6 +97,7 @@ export async function createRequest(
       // No applicable steps at all — auto-approved.
       await notify(
         session.user.id,
+        orgId,
         "REQUEST_APPROVED",
         "Permintaan disetujui",
         `Permintaan "${title}" disetujui otomatis (tidak ada langkah yang berlaku).`,
@@ -99,7 +105,7 @@ export async function createRequest(
       );
     }
 
-    await createAuditLog(session.user.id, "CREATE", "Request", request.id, {
+    await createAuditLog(session.user.id, orgId, "CREATE", "Request", request.id, {
       title,
       workflowId,
     });
@@ -120,8 +126,8 @@ export async function cancelRequest(
   if (!session) return { success: false, error: "Unauthorized" };
 
   try {
-    const request = await prisma.request.findUnique({
-      where: { id: requestId },
+    const request = await prisma.request.findFirst({
+      where: { id: requestId, organizationId: session.user.organizationId },
     });
     if (!request) return { success: false, error: "Permintaan tidak ditemukan" };
     if (request.requesterId !== session.user.id && session.user.role !== "ADMIN") {
@@ -140,9 +146,14 @@ export async function cancelRequest(
       data: { status: "SKIPPED", actionAt: new Date() },
     });
 
-    await createAuditLog(session.user.id, "UPDATE", "Request", requestId, {
-      action: "cancel",
-    });
+    await createAuditLog(
+      session.user.id,
+      session.user.organizationId,
+      "UPDATE",
+      "Request",
+      requestId,
+      { action: "cancel" }
+    );
     revalidatePath("/requests");
     revalidatePath("/approvals");
     return { success: true, data: updated };

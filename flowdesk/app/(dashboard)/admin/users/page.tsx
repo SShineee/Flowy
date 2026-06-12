@@ -8,10 +8,14 @@ export default async function UsersPage() {
 
   const [users, departments] = await Promise.all([
     prisma.user.findMany({
+      where: { organizationId: me.organizationId },
       include: { department: { select: { name: true } } },
       orderBy: { createdAt: "asc" },
     }),
-    prisma.department.findMany({ orderBy: { name: "asc" } }),
+    prisma.department.findMany({
+      where: { organizationId: me.organizationId },
+      orderBy: { name: "asc" },
+    }),
   ]);
 
   const rows: UserRow[] = users.map((u) => ({

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
@@ -89,6 +90,15 @@ export default function LoginPage() {
               Masuk
             </Button>
           </form>
+          <p className="mt-4 text-center text-sm text-muted-foreground">
+            Belum punya organisasi?{" "}
+            <Link
+              href="/register"
+              className="font-medium text-primary hover:underline"
+            >
+              Daftar
+            </Link>
+          </p>
         </CardContent>
       </Card>
     </div>

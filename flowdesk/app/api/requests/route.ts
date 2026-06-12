@@ -12,10 +12,12 @@ export async function GET() {
 
   try {
     const data = await prisma.request.findMany({
-      where:
-        session.user.role === "ADMIN"
+      where: {
+        organizationId: session.user.organizationId,
+        ...(session.user.role === "ADMIN"
           ? {}
-          : { requesterId: session.user.id },
+          : { requesterId: session.user.id }),
+      },
       include: { workflow: { select: { name: true } } },
       orderBy: { createdAt: "desc" },
       take: 100,

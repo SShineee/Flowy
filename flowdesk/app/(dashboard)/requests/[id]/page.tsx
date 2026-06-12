@@ -21,8 +21,8 @@ export default async function RequestDetailPage({
 }) {
   const user = await requireUser();
 
-  const request = await prisma.request.findUnique({
-    where: { id: params.id },
+  const request = await prisma.request.findFirst({
+    where: { id: params.id, organizationId: user.organizationId },
     include: {
       workflow: { include: { formTemplate: true } },
       requester: { include: { department: true } },

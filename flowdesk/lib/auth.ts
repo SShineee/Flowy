@@ -35,6 +35,7 @@ export const authOptions: NextAuthOptions = {
           email: user.email,
           role: user.role,
           departmentId: user.departmentId,
+          organizationId: user.organizationId,
         };
       },
     }),
@@ -45,6 +46,7 @@ export const authOptions: NextAuthOptions = {
         token.id = user.id;
         token.role = user.role;
         token.departmentId = user.departmentId;
+        token.organizationId = user.organizationId;
       }
       return token;
     },
@@ -53,6 +55,7 @@ export const authOptions: NextAuthOptions = {
         session.user.id = token.id;
         session.user.role = token.role;
         session.user.departmentId = token.departmentId;
+        session.user.organizationId = token.organizationId;
       }
       return session;
     },

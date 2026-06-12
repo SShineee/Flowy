@@ -7,12 +7,21 @@ import { prisma } from "@/lib/prisma";
  */
 export async function notify(
   userId: string,
+  organizationId: string,
   type: string,
   title: string,
   message: string,
   linkUrl?: string
 ) {
   await prisma.notification.create({
-    data: { userId, type, title, message, linkUrl, isRead: false },
+    data: {
+      userId,
+      organizationId,
+      type,
+      title,
+      message,
+      linkUrl,
+      isRead: false,
+    },
   });
 }

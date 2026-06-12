@@ -23,8 +23,8 @@ export default async function ApprovalDetailPage({
 }) {
   const user = await requireRole("ADMIN", "APPROVER");
 
-  const step = await prisma.requestStep.findUnique({
-    where: { id: params.id },
+  const step = await prisma.requestStep.findFirst({
+    where: { id: params.id, request: { organizationId: user.organizationId } },
     include: {
       workflowStep: true,
       request: {
