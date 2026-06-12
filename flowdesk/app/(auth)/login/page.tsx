@@ -42,10 +42,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-sm">
+    <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(125%_125%_at_50%_0%,#e1e0ff_0%,#f5f2fe_40%,#fcf8ff_75%)] p-4">
+      <Card className="w-full max-w-sm shadow-elevation-2">
         <CardHeader className="space-y-1 text-center">
-          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-2xl font-bold text-primary-foreground">
+          <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-2xl font-bold text-primary-foreground shadow-brand">
             F
           </div>
           <CardTitle className="text-xl">Masuk ke FlowDesk</CardTitle>

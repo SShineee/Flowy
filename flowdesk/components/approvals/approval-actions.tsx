@@ -68,7 +68,7 @@ export function ApprovalActions({ requestStepId }: { requestStepId: string }) {
     <div className="flex gap-3">
       <Dialog open={approveOpen} onOpenChange={setApproveOpen}>
         <DialogTrigger asChild>
-          <Button className="bg-emerald-600 hover:bg-emerald-700">
+          <Button variant="success">
             <CheckCircle2 className="h-4 w-4" />
             Setujui
           </Button>
@@ -95,7 +95,7 @@ export function ApprovalActions({ requestStepId }: { requestStepId: string }) {
               Batal
             </Button>
             <Button
-              className="bg-emerald-600 hover:bg-emerald-700"
+              variant="success"
               onClick={onApprove}
               disabled={busy}
             >

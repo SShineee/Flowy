@@ -22,13 +22,13 @@ const APPROVER_TYPE_LABELS: Record<string, string> = {
 
 function StepIcon({ status, isCurrent }: { status: string; isCurrent: boolean }) {
   if (status === "APPROVED")
-    return <CheckCircle2 className="h-5 w-5 text-emerald-600" />;
+    return <CheckCircle2 className="h-5 w-5 text-success" />;
   if (status === "REJECTED")
     return <XCircle className="h-5 w-5 text-destructive" />;
   if (status === "SKIPPED")
     return <SkipForward className="h-5 w-5 text-muted-foreground" />;
   if (status === "PENDING" && isCurrent)
-    return <Clock className="h-5 w-5 text-amber-500" />;
+    return <Clock className="h-5 w-5 text-warning" />;
   return <Circle className="h-5 w-5 text-muted-foreground" />;
 }
 
@@ -56,15 +56,15 @@ export function RequestTimeline({
         return (
           <li key={step.id} className="relative flex gap-4 pb-6 last:pb-0">
             {idx < sorted.length - 1 && (
-              <span className="absolute left-[10px] top-7 h-full w-px bg-border" />
+              <span className="absolute left-[9px] top-7 h-full w-0.5 bg-border" />
             )}
-            <div className="relative z-10 bg-background">
+            <div className="relative z-10 bg-card">
               <StepIcon status={step.status} isCurrent={isCurrent} />
             </div>
             <div
               className={cn(
-                "flex-1 rounded-lg border p-3",
-                isCurrent && "border-amber-400 bg-amber-50"
+                "flex-1 rounded-lg border p-3 transition-colors",
+                isCurrent && "border-warning/40 bg-warning/10"
               )}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -90,7 +90,7 @@ export function RequestTimeline({
                 </p>
               )}
               {isCurrent && (
-                <p className="mt-1 text-xs font-medium text-amber-600">
+                <p className="mt-1 text-xs font-medium text-warning">
                   Langkah saat ini — menunggu tindakan
                 </p>
               )}
