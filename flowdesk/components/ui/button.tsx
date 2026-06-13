@@ -4,27 +4,28 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.98]",
   {
     variants: {
       variant: {
         default:
-          "bg-brand-gradient text-primary-foreground shadow-brand hover:brightness-110 hover:shadow-elevation-2 active:brightness-95",
+          "bg-primary text-primary-foreground font-semibold shadow-[0_1px_0_0_hsl(210_40%_98%/0.2)_inset,0_8px_24px_-10px_hsl(213_94%_55%/0.6)] hover:bg-primary/90 hover:shadow-glow-sm",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         success:
-          "bg-success text-success-foreground shadow-sm hover:bg-success/90",
+          "bg-success font-semibold text-white shadow-[0_8px_24px_-10px_hsl(152_62%_40%/0.6)] hover:bg-success/90",
         outline:
-          "border border-input bg-card shadow-sm hover:bg-accent hover:text-accent-foreground hover:border-primary/40",
+          "border border-border bg-transparent hover:bg-accent hover:text-accent-foreground hover:border-border/80",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/70",
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-10 px-5 py-2",
+        default: "h-10 px-4 py-2",
         sm: "h-9 rounded-md px-3",
-        lg: "h-11 rounded-md px-8 text-base",
+        lg: "h-11 rounded-lg px-6 text-[0.95rem]",
+        xl: "h-12 rounded-xl px-8 text-base",
         icon: "h-10 w-10",
       },
     },

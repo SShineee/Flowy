@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git check-ignore *)",
+      "Bash(grep -E \"^flowdesk/\\\\.env$|\\\\.env$\")",
+      "Bash(openssl rand *)",
+      "Bash(node -e \"console.log\\(require\\('crypto'\\).randomBytes\\(32\\).toString\\('base64'\\)\\)\")",
+      "PowerShell(npx prisma db push --force-reset --accept-data-loss)",
+      "PowerShell(npm run db:seed)",
+      "PowerShell(npm run build 2>&1)",
+      "PowerShell(npm run typecheck)"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\hp\\.claude\\projects\\c--Kuliah-Nyoba-project-Flowy\\memory"
+    ]
+  }
+}

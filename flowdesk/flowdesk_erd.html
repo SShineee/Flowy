@@ -1,0 +1,141 @@
+
+<style>
+#erd svg { max-width: 100%; }
+</style>
+<div id="erd"></div>
+<script type="module">
+import mermaid from 'https://esm.sh/mermaid@11/dist/mermaid.esm.min.mjs';
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+await document.fonts.ready;
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  fontFamily: '"Anthropic Sans", sans-serif',
+  themeVariables: {
+    darkMode: dark,
+    fontSize: '12px',
+    fontFamily: '"Anthropic Sans", sans-serif',
+    lineColor: dark ? '#9c9a92' : '#73726c',
+    textColor: dark ? '#c2c0b6' : '#3d3d3a',
+  },
+});
+const { svg } = await mermaid.render('erd-svg', `erDiagram
+  Department {
+    string id PK
+    string name
+  }
+  User {
+    string id PK
+    string name
+    string email
+    string passwordHash
+    enum role
+    string departmentId FK
+    string managerId FK
+    boolean isActive
+    datetime createdAt
+  }
+  Workflow {
+    string id PK
+    string name
+    string description
+    boolean isActive
+    string createdById FK
+    datetime createdAt
+  }
+  WorkflowStep {
+    string id PK
+    string workflowId FK
+    int stepOrder
+    enum approverType
+    enum approverRole
+    string approverId FK
+    int slaHours
+    string conditionField
+    string conditionOperator
+    string conditionValue
+  }
+  FormTemplate {
+    string id PK
+    string workflowId FK
+    json fields
+    datetime createdAt
+  }
+  Request {
+    string id PK
+    string workflowId FK
+    string requesterId FK
+    string title
+    enum status
+    json formData
+    int currentStepOrder
+    datetime createdAt
+  }
+  RequestStep {
+    string id PK
+    string requestId FK
+    string workflowStepId FK
+    string assigneeId FK
+    enum status
+    string comment
+    datetime actionAt
+    datetime createdAt
+  }
+  Notification {
+    string id PK
+    string userId FK
+    string type
+    string title
+    string message
+    boolean isRead
+    string linkUrl
+    datetime createdAt
+  }
+  AuditLog {
+    string id PK
+    string userId FK
+    string action
+    string entityType
+    string entityId
+    json metadata
+    datetime createdAt
+  }
+  Department ||--o{ User : "has"
+  User ||--o{ User : "manages"
+  User ||--o{ Workflow : "creates"
+  Workflow ||--o{ WorkflowStep : "has"
+  Workflow ||--|| FormTemplate : "has"
+  Workflow ||--o{ Request : "used in"
+  WorkflowStep ||--o{ RequestStep : "tracks"
+  User ||--o{ Request : "submits"
+  Request ||--o{ RequestStep : "has"
+  User ||--o{ RequestStep : "assigned to"
+  User ||--o{ Notification : "receives"
+  User ||--o{ AuditLog : "generates"
+`);
+document.getElementById('erd').innerHTML = svg;
+
+document.querySelectorAll('#erd svg .node').forEach(node => {
+  const firstPath = node.querySelector('path[d]');
+  if (!firstPath) return;
+  const d = firstPath.getAttribute('d');
+  const nums = d.match(/-?[\d.]+/g)?.map(Number);
+  if (!nums || nums.length < 8) return;
+  const xs = [nums[0], nums[2], nums[4], nums[6]];
+  const ys = [nums[1], nums[3], nums[5], nums[7]];
+  const x = Math.min(...xs), y = Math.min(...ys);
+  const w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+  const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  rect.setAttribute('x', x); rect.setAttribute('y', y);
+  rect.setAttribute('width', w); rect.setAttribute('height', h);
+  rect.setAttribute('rx', '8');
+  for (const a of ['fill', 'stroke', 'stroke-width', 'class', 'style']) {
+    if (firstPath.hasAttribute(a)) rect.setAttribute(a, firstPath.getAttribute(a));
+  }
+  firstPath.replaceWith(rect);
+});
+
+document.querySelectorAll('#erd svg .row-rect-odd path, #erd svg .row-rect-even path').forEach(p => {
+  p.setAttribute('stroke', 'none');
+});
+</script>

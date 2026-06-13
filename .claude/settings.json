@@ -5,7 +5,14 @@
       "Bash(rm -f middleware.ts next.config.mjs postcss.config.mjs tailwind.config.ts tsconfig.json package.json package-lock.json components.json .env.example)",
       "Bash(git checkout *)",
       "Bash(git reset *)",
-      "Bash(git add *)"
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git branch *)",
+      "Bash(git push *)",
+      "Bash(git ls-remote *)",
+      "Bash(git count-objects *)",
+      "Bash(git reflog *)",
+      "Bash(git gc *)"
     ]
   }
 }

@@ -3,63 +3,72 @@
 @tailwind utilities;
 
 /*
- * Kinetic Horizon — design tokens
- * Indigo-Electric palette, Inter typography, glassmorphic depth.
- * shadcn tokens are expressed as HSL triplets so `hsl(var(--x))` works.
- */
+  FlowDesk — "Midnight Enterprise" theme.
+  Dark-first: deep navy surfaces + electric-blue accent.
+*/
+
 @layer base {
   :root {
-    --background: 274.3 100% 98.6%; /* surface #fcf8ff */
-    --foreground: 240 12.9% 12.2%; /* on-surface #1b1b23 */
+    /* Surfaces */
+    --background: 222 47% 6%;
+    --foreground: 210 40% 96%;
 
-    --card: 0 0% 100%; /* surface-container-lowest #ffffff */
-    --card-foreground: 240 12.9% 12.2%;
+    --card: 222 44% 9%;
+    --card-foreground: 210 40% 96%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 12.9% 12.2%;
+    --popover: 222 47% 8%;
+    --popover-foreground: 210 40% 96%;
 
-    --primary: 239.2 62.3% 55.3%; /* primary #4648d4 */
-    --primary-foreground: 0 0% 100%;
+    /* Brand — electric blue */
+    --primary: 213 94% 60%;
+    --primary-foreground: 222 47% 8%;
 
-    --secondary: 255 46.2% 94.9%; /* surface-container #efecf8 */
-    --secondary-foreground: 240 12.9% 12.2%;
+    --secondary: 217 33% 14%;
+    --secondary-foreground: 210 40% 96%;
 
-    --muted: 255 46.2% 94.9%; /* surface-container #efecf8 */
-    --muted-foreground: 244 9.8% 30%; /* on-surface-variant #464554 */
+    --muted: 217 33% 13%;
+    --muted-foreground: 215 20% 62%;
 
-    --accent: 253.8 35.1% 92.7%; /* surface-container-high #e9e6f3 */
-    --accent-foreground: 240 12.9% 12.2%;
+    --accent: 217 33% 16%;
+    --accent-foreground: 210 40% 98%;
 
-    --destructive: 0 75.5% 41.6%; /* error #ba1a1a */
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 210 40% 98%;
 
-    --border: 249.5 19.2% 80.6%; /* outline-variant #c7c4d7 */
-    --input: 249.5 19.2% 80.6%;
-    --ring: 239.2 62.3% 55.3%; /* primary */
+    --success: 152 62% 46%;
+    --warning: 38 92% 55%;
 
-    --radius: 1rem; /* card radius; buttons/inputs use the 0.5rem scale */
+    /* Lines & focus */
+    --border: 217 33% 17%;
+    --input: 217 33% 18%;
+    --ring: 213 94% 62%;
+
+    --radius: 0.75rem;
   }
 
-  .dark {
-    --background: 240 9% 14%;
-    --foreground: 250 30% 96%;
-    --card: 240 8% 18%;
-    --card-foreground: 250 30% 96%;
-    --popover: 240 8% 18%;
-    --popover-foreground: 250 30% 96%;
-    --primary: 240 100% 87%; /* inverse-primary #c0c1ff */
-    --primary-foreground: 240 80% 21%;
-    --secondary: 240 6% 24%;
-    --secondary-foreground: 250 30% 96%;
-    --muted: 240 6% 24%;
-    --muted-foreground: 250 12% 75%;
-    --accent: 240 6% 28%;
-    --accent-foreground: 250 30% 96%;
-    --destructive: 0 75% 55%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 240 6% 28%;
-    --input: 240 6% 28%;
-    --ring: 240 100% 87%;
+  /* The app is dark-first; .light flips to a clean enterprise light theme. */
+  .light {
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 221 83% 53%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 210 40% 94%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 210 40% 98%;
+    --success: 152 62% 40%;
+    --warning: 38 92% 50%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 221 83% 53%;
   }
 }
 
@@ -67,69 +76,126 @@
   * {
     @apply border-border;
   }
-  body {
-    @apply bg-background text-foreground;
+  html {
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "cv11", "ss01";
   }
-  h1,
-  h2,
-  h3,
-  h4 {
-    @apply tracking-tight;
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv01", "cv03";
   }
   ::selection {
-    background-color: hsl(var(--primary) / 0.18);
+    background: hsl(var(--primary) / 0.3);
+  }
+  /* Refined scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.5);
+    background-clip: padding-box;
   }
 }
 
 @layer components {
-  /* Level 1 frosted surface — sidebar, sticky bars */
+  /* Gradient text used for hero headlines */
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(
+      180deg,
+      hsl(210 40% 98%) 0%,
+      hsl(213 60% 80%) 100%
+    );
+  }
+  .text-gradient-brand {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(
+      120deg,
+      hsl(213 94% 68%) 0%,
+      hsl(190 95% 60%) 50%,
+      hsl(255 90% 72%) 100%
+    );
+  }
+
+  /* Frosted glass surface */
   .glass {
-    background-color: hsl(var(--card) / 0.72);
+    background: hsl(222 44% 11% / 0.6);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    border: 1px solid hsl(217 33% 22% / 0.6);
   }
 
-  /* Level 2 frosted surface — modals, dropdowns, popovers */
-  .glass-strong {
-    background-color: hsl(var(--card) / 0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+  /* Subtle dotted grid background (hero / sections) */
+  .bg-grid {
+    background-image: radial-gradient(
+      hsl(213 40% 50% / 0.12) 1px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
   }
 
-  /* Brand gradient fill for primary CTAs and active accents */
-  .bg-brand-gradient {
-    background-image: linear-gradient(180deg, #6063ee 0%, #4648d4 100%);
+  /* Thin gradient hairline / divider */
+  .hairline {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      hsl(var(--border)) 50%,
+      transparent
+    );
   }
 
-  /* Opt-in interactive lift for clickable cards */
-  .lift {
-    @apply transition-all duration-200 ease-out;
-  }
-  .lift:hover {
-    @apply -translate-y-1 shadow-elevation-2;
-  }
-
-  /* Uppercase eyebrow / table-header micro-copy */
-  .eyebrow {
-    @apply text-label-sm uppercase text-muted-foreground;
+  /* Card with a soft top highlight, premium feel */
+  .card-premium {
+    @apply rounded-2xl border bg-card;
+    box-shadow:
+      0 1px 0 0 hsl(210 40% 98% / 0.04) inset,
+      0 20px 40px -24px hsl(222 80% 4% / 0.8);
   }
 }
 
-/* Thin, unobtrusive scrollbars that fit the light canvas */
 @layer utilities {
-  .scrollbar-slim {
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--border)) transparent;
+  .animate-aurora {
+    animation: aurora 18s ease-in-out infinite alternate;
   }
-  .scrollbar-slim::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+  .shimmer {
+    background: linear-gradient(
+      110deg,
+      transparent 30%,
+      hsl(210 40% 98% / 0.08) 50%,
+      transparent 70%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2.4s linear infinite;
   }
-  .scrollbar-slim::-webkit-scrollbar-thumb {
-    background-color: hsl(var(--border));
-    border-radius: 9999px;
+}
+
+@keyframes aurora {
+  0% {
+    transform: translate3d(-6%, -3%, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(6%, 4%, 0) scale(1.15);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(-3%, 6%, 0) scale(1.05);
+    opacity: 0.6;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
   }
 }

@@ -44,17 +44,25 @@ function NavLink({
     <Link
       href={item.href}
       className={cn(
-        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+        "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all",
         active
-          ? "bg-brand-gradient text-primary-foreground shadow-brand"
-          : "text-muted-foreground hover:bg-accent hover:text-foreground"
+          ? "bg-primary/12 text-foreground"
+          : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
       )}
     >
-      <Icon className="h-4 w-4" />
+      {active && (
+        <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-primary shadow-glow-sm" />
+      )}
+      <Icon
+        className={cn(
+          "h-4 w-4 transition-colors",
+          active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+        )}
+      />
       <span className="flex-1">{item.label}</span>
       {item.badge === "approvals" && pendingApprovals > 0 && (
         <Badge
-          variant={active ? "secondary" : "destructive"}
+          variant={active ? "default" : "destructive"}
           className="h-5 min-w-5 justify-center px-1.5"
         >
           {pendingApprovals}
@@ -79,7 +87,7 @@ export function SidebarNav({
   const admin = ADMIN_NAV_ITEMS.filter((i) => i.roles.includes(role));
 
   return (
-    <nav className="flex-1 space-y-1 overflow-y-auto p-4">
+    <nav className="flex-1 space-y-1 overflow-y-auto p-3">
       {main.map((item) => (
         <NavLink
           key={item.href}
@@ -91,7 +99,7 @@ export function SidebarNav({
 
       {admin.length > 0 && (
         <>
-          <p className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="px-3 pb-1 pt-5 text-[10px] font-semibold uppercase tracking-[0.15em] text-muted-foreground/70">
             Admin
           </p>
           {admin.map((item) => (
