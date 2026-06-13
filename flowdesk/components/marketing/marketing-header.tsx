@@ -33,7 +33,7 @@ export function MarketingHeader() {
             <Link href="/login">Masuk</Link>
           </Button>
           <Button asChild size="sm">
-            <Link href="/login">Mulai sekarang</Link>
+            <Link href="/register">Mulai gratis</Link>
           </Button>
         </div>
       </div>

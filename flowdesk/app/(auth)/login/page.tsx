@@ -141,6 +141,16 @@ export default function LoginPage() {
             </Button>
           </form>
 
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Belum punya akun?{" "}
+            <Link
+              href="/register"
+              className="font-medium text-primary hover:underline"
+            >
+              Daftar gratis
+            </Link>
+          </p>
+
           <div className="mt-6 rounded-xl border border-border/60 bg-card/50 p-4">
             <p className="text-xs font-medium text-foreground">Akun demo</p>
             <p className="mt-1 font-mono text-xs text-muted-foreground">

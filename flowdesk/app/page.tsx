@@ -83,6 +83,7 @@ const PRICING = [
     desc: "Untuk tim kecil yang baru mulai.",
     features: ["Hingga 10 pengguna", "3 workflow aktif", "Analitik dasar", "Email support"],
     cta: "Mulai gratis",
+    href: "/register",
     highlight: false,
   },
   {
@@ -98,6 +99,7 @@ const PRICING = [
       "Priority support",
     ],
     cta: "Mulai sekarang",
+    href: "/register",
     highlight: true,
   },
   {
@@ -107,6 +109,7 @@ const PRICING = [
     desc: "Untuk kebutuhan skala besar & keamanan.",
     features: ["SSO / SAML", "SLA kontraktual", "Dedicated manager", "On-premise opsional"],
     cta: "Hubungi sales",
+    href: "/login",
     highlight: false,
   },
 ];
@@ -151,8 +154,8 @@ export default function LandingPage() {
 
             <div className="animate-fade-up mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row [animation-delay:200ms]">
               <Button asChild size="xl">
-                <Link href="/login">
-                  Mulai sekarang
+                <Link href="/register">
+                  Mulai gratis
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
@@ -318,7 +321,7 @@ export default function LandingPage() {
                   className="mt-8 w-full"
                   variant={tier.highlight ? "default" : "outline"}
                 >
-                  <Link href="/login">{tier.cta}</Link>
+                  <Link href={tier.href}>{tier.cta}</Link>
                 </Button>
               </div>
             ))}

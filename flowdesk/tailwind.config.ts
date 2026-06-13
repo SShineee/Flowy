@@ -67,6 +67,11 @@ const config: Config = {
         glow: "0 0 0 1px hsl(213 94% 60% / 0.25), 0 8px 30px -6px hsl(213 94% 50% / 0.45)",
         "glow-sm": "0 0 20px -4px hsl(213 94% 60% / 0.5)",
         card: "0 1px 0 0 hsl(210 40% 98% / 0.04) inset, 0 24px 48px -28px hsl(222 80% 4% / 0.9)",
+        "elevation-1":
+          "0 1px 2px 0 hsl(222 80% 3% / 0.4), 0 2px 6px -1px hsl(222 80% 3% / 0.35)",
+        "elevation-2":
+          "0 4px 14px -2px hsl(222 80% 3% / 0.55), 0 16px 40px -12px hsl(222 80% 3% / 0.65)",
+        brand: "0 8px 24px -8px hsl(213 94% 55% / 0.5)",
       },
       backgroundImage: {
         "brand-gradient":

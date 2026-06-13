@@ -5,20 +5,20 @@ import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, Building2, Rocket, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { registerSchema, type RegisterInput } from "@/lib/validations/auth";
 import { registerOrganization } from "@/app/actions/auth.actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Logo } from "@/components/marketing/logo";
+
+const HIGHLIGHTS = [
+  { icon: Building2, text: "Satu workspace untuk seluruh tim Anda" },
+  { icon: Rocket, text: "Siap pakai dalam hitungan menit, tanpa setup" },
+  { icon: Lock, text: "Data terisolasi & aman per organisasi" },
+];
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -52,24 +52,75 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(125%_125%_at_50%_0%,#e1e0ff_0%,#f5f2fe_40%,#fcf8ff_75%)] p-4">
-      <Card className="w-full max-w-sm shadow-elevation-2">
-        <CardHeader className="space-y-1 text-center">
-          <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-2xl font-bold text-primary-foreground shadow-brand">
-            F
+    <div className="grid min-h-screen lg:grid-cols-2">
+      {/* ── Brand panel ── */}
+      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-border/60 bg-card/40 p-12 lg:flex">
+        <div className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute inset-0 bg-grid opacity-40" />
+          <div className="absolute -left-20 top-10 h-96 w-96 animate-aurora rounded-full bg-primary/25 blur-[110px]" />
+          <div className="absolute bottom-0 right-0 h-80 w-80 animate-aurora rounded-full bg-violet-600/20 blur-[110px] [animation-delay:-7s]" />
+        </div>
+
+        <Link href="/" className="w-fit">
+          <Logo textClassName="text-xl" />
+        </Link>
+
+        <div>
+          <h1 className="font-display text-4xl font-semibold leading-tight tracking-tight">
+            Mulai gratis hari ini,
+            <br />
+            <span className="text-gradient-brand">bawa tim Anda ke FlowDesk.</span>
+          </h1>
+          <p className="mt-4 max-w-md text-muted-foreground">
+            Buat organisasi Anda dan langsung rancang alur persetujuan pertama —
+            tanpa kartu kredit.
+          </p>
+          <ul className="mt-8 space-y-3">
+            {HIGHLIGHTS.map((h) => (
+              <li key={h.text} className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border/60 bg-primary/10 text-primary">
+                  <h.icon className="h-4 w-4" />
+                </span>
+                <span className="text-sm">{h.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="text-xs text-muted-foreground">
+          © {new Date().getFullYear()} FlowDesk — Enterprise Approval Automation
+        </p>
+      </div>
+
+      {/* ── Form panel ── */}
+      <div className="relative flex items-center justify-center p-6 sm:p-12">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-grid opacity-20 lg:hidden" />
+        <div className="w-full max-w-sm">
+          <Link
+            href="/"
+            className="mb-8 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground lg:hidden"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Kembali ke beranda
+          </Link>
+
+          <div className="lg:hidden">
+            <Logo className="mb-6" textClassName="text-xl" />
           </div>
-          <CardTitle className="text-xl">Buat organisasi baru</CardTitle>
-          <CardDescription>
-            Daftarkan tim atau komunitas Anda di FlowDesk
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+
+          <h2 className="font-display text-2xl font-semibold tracking-tight">
+            Buat organisasi baru
+          </h2>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Daftarkan tim atau perusahaan Anda di FlowDesk.
+          </p>
+
+          <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="organizationName">Nama organisasi</Label>
               <Input
                 id="organizationName"
-                placeholder="PT Maju Jaya / Komunitas X"
+                placeholder="PT Maju Jaya"
                 {...register("organizationName")}
               />
               {errors.organizationName && (
@@ -87,9 +138,7 @@ export default function RegisterPage() {
                 {...register("name")}
               />
               {errors.name && (
-                <p className="text-sm text-destructive">
-                  {errors.name.message}
-                </p>
+                <p className="text-sm text-destructive">{errors.name.message}</p>
               )}
             </div>
             <div className="space-y-2">
@@ -102,9 +151,7 @@ export default function RegisterPage() {
                 {...register("email")}
               />
               {errors.email && (
-                <p className="text-sm text-destructive">
-                  {errors.email.message}
-                </p>
+                <p className="text-sm text-destructive">{errors.email.message}</p>
               )}
             </div>
             <div className="space-y-2">
@@ -113,6 +160,7 @@ export default function RegisterPage() {
                 id="password"
                 type="password"
                 autoComplete="new-password"
+                placeholder="••••••••"
                 {...register("password")}
               />
               {errors.password && (
@@ -121,19 +169,20 @@ export default function RegisterPage() {
                 </p>
               )}
             </div>
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
+            <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
               {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
               Buat organisasi
             </Button>
           </form>
-          <p className="mt-4 text-center text-sm text-muted-foreground">
+
+          <p className="mt-6 text-center text-sm text-muted-foreground">
             Sudah punya akun?{" "}
             <Link href="/login" className="font-medium text-primary hover:underline">
-              Masuk
+              Masuk di sini
             </Link>
           </p>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
